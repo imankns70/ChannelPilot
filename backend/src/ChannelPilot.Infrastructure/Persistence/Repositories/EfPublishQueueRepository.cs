@@ -37,7 +37,7 @@ public sealed class EfPublishQueueRepository(AppDbContext dbContext) : IPublishQ
         DateOnly date,
         CancellationToken cancellationToken = default)
     {
-        var start = date.ToDateTime(TimeOnly.MinValue);
+        var start = date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         var end = start.AddDays(1);
 
         return dbContext.PublishQueueItems.AnyAsync(

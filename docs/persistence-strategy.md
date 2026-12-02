@@ -2,19 +2,17 @@
 
 ## Decision
 
-ChannelPilot will use SQL Server for both development and production.
+ChannelPilot uses PostgreSQL for development and production.
 
 ## Rationale
 
-- The project owner is already experienced with SQL Server.
-- Development and production will remain aligned.
-- SQL Server is suitable for publishing queues, content history, logs, retry tracking, channel configuration, and admin reporting.
-- Using it from the beginning avoids switching database providers later.
-- It supports future reporting and operational queries well.
+- PostgreSQL can run alongside the .NET API and Playwright worker on an ARM64 Linux VM.
+- Development and production use the same EF Core provider and migration history.
 
 ## ORM
 
-EF Core SQL Server infrastructure has been added. The `AppDbContext`, Fluent API entity configurations, and EF repository implementations live in `ChannelPilot.Infrastructure`. The `InitialCreate` migration has been created and successfully applied to the development LocalDB database.
+EF Core uses Npgsql. The `AppDbContext`, Fluent API configurations, and EF repositories live in `ChannelPilot.Infrastructure`.
+Application timestamps represent UTC instants. Channel-specific reporting and publishing rules can use Tehran time.
 
 ## Persistence structure
 
@@ -27,19 +25,28 @@ Current and planned structure:
 - `AppDbContext.cs`
 - `Configurations/`
 - `Repositories/`
-- `Migrations/`
+
+EF Core migrations are stored in `backend/src/ChannelPilot.Infrastructure/Migrations/`.
 
 ## Connection strings
 
-- Development connection strings should be stored in `appsettings.Development.json` or user-secrets.
-- Production connection strings should come from environment variables or deployment secrets.
-- Real credentials must never be committed to the repository.
-- The current development target is the default SQL Server instance (`Server=.`) using SQL authentication, with credentials stored in user-secrets.
-- SQL Server LocalDB was used only to verify the first migration and initial schema creation before the current development target was configured.
+Set `ConnectionStrings__ChannelPilotDb` for the API, Worker, and EF CLI through the environment or your deployment secret
+store. For local API and Worker runs you can also update their existing .NET user-secrets with a PostgreSQL connection
+string. The EF design-time factory reads the environment variable. Example connection string format with placeholders:
+
+```text
+Host=localhost;Port=5432;Database=channelpilot;Username=channelpilot;Password=YOUR_PASSWORD
+```
+
+From the `backend` directory, apply the baseline to a new PostgreSQL database before starting the API:
+
+```powershell
+dotnet ef database update --project src/ChannelPilot.Infrastructure --startup-project src/ChannelPilot.Api
+```
 
 ## Initial database scope
 
-The first SQL Server schema should cover:
+The PostgreSQL baseline covers:
 
 - `TelegramChannels`
 - `ContentSources`
@@ -53,17 +60,9 @@ The first SQL Server schema should cover:
 - `PublishQueueItems`
 - `PublishedPosts`
 
-## Not included yet
-
-- No SQL scripts.
-- No production deployment configuration.
-
 ## Migration status
 
-- First migration: `InitialCreate`.
-- Initial database creation: previously verified against SQL Server LocalDB.
-- Current development target: `Server=.` using SQL authentication through user-secrets; migration application and schema creation have been verified.
-- Expected application tables: verified.
-- Seed data: not added.
+The PostgreSQL baseline is `InitialPostgreSql`. It creates the schema and does not copy data from the former SQL Server
+database or from TelegramAggregator. Any existing SQL Server database keeps its original schema and data.
 
 Idempotent database seeding is implemented for the three default managed channels and runs from API startup in Development only. See [Initial Seed Strategy](seed-strategy.md).

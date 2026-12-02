@@ -26,7 +26,7 @@ public static class DependencyInjection
             ?? throw new InvalidOperationException(
                 "Connection string 'ChannelPilotDb' is not configured.");
 
-        services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
+        services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
 
         services.AddSingleton<IDateTimeProvider, DateTimeProvider>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();

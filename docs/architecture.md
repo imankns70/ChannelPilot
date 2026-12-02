@@ -39,13 +39,13 @@ The initial editorial rules are documented under [`docs/rules`](rules/). They de
 
 ## Persistence provider
 
-SQL Server is the chosen persistence provider for both development and production. EF Core persistence is implemented within `ChannelPilot.Infrastructure`; migrations remain a later step. See [Persistence Strategy](persistence-strategy.md).
+PostgreSQL is the persistence provider for development and production. Npgsql and EF Core are configured within `ChannelPilot.Infrastructure`. See [Persistence Strategy](persistence-strategy.md).
 
-`AppDbContext`, Fluent API configurations, and SQL Server EF repositories now live under `ChannelPilot.Infrastructure/Persistence`. API and Worker provide configuration to the shared Infrastructure registration, and EF repositories are the default persistence implementations.
+`AppDbContext`, Fluent API configurations, and EF repositories now live under `ChannelPilot.Infrastructure/Persistence`. API and Worker provide configuration to the shared Infrastructure registration, and EF repositories are the default persistence implementations.
 
-EF Core migrations are stored in the Infrastructure project under `ChannelPilot.Infrastructure/Migrations`. The first `InitialCreate` migration has been applied successfully to the development SQL Server LocalDB database.
+EF Core migrations are stored in the Infrastructure project under `ChannelPilot.Infrastructure/Migrations`. The PostgreSQL migration history starts with `InitialPostgreSql`.
 
-LocalDB records the initial migration verification only. The current development database target is `Server=.` with SQL authentication, and its real connection string is supplied through user-secrets rather than committed configuration.
+The API and Worker share the `ConnectionStrings__ChannelPilotDb` PostgreSQL setting.
 
 `InitialCreate` has also been applied successfully to the current `Server=.` development target, and the expected schema tables were verified there.
 

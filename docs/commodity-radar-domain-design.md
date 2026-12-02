@@ -263,7 +263,7 @@ Do not seed this catalog yet. Review canonical units, package variants, and reli
 
 ## 9. Persistence Notes
 
-ChannelPilot already uses EF Core with SQL Server. CommodityRadar tables should be introduced through a future migration after Domain approval. Use Fluent API configurations in Infrastructure and no EF attributes in Domain.
+ChannelPilot already uses EF Core with PostgreSQL. CommodityRadar tables should be introduced through a future migration after Domain approval. Use Fluent API configurations in Infrastructure and no EF attributes in Domain.
 
 Plan indexes for:
 

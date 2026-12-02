@@ -36,7 +36,7 @@ public sealed class EfNovelRepository(AppDbContext dbContext) : INovelRepository
         DateOnly date,
         CancellationToken cancellationToken = default)
     {
-        var start = date.ToDateTime(TimeOnly.MinValue);
+        var start = date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         var end = start.AddDays(1);
 
         return dbContext.NovelEpisodes.AnyAsync(

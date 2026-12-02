@@ -8,7 +8,7 @@
 
 The old project remains a reference for Telegram publishing, RSS/HTML reading, deduplication ideas, and scheduling experience. It is not modified by this project setup.
 
-## 0002 — Use SQL Server for persistence
+## 0002 — Use SQL Server for persistence (superseded by 0006)
 
 **Decision:** Use SQL Server for both development and production persistence.
 
@@ -31,3 +31,9 @@ The old project remains a reference for Telegram publishing, RSS/HTML reading, d
 **Decision:** CommodityRadar implementation will begin with item, variant, source, raw observation, and normalized record concepts only.
 
 **Reason:** Traceability, unit compatibility, normalization, and confidence must be proven before summaries, signals, alerts, shop-owner tools, publishing, or UI features depend on the data.
+
+## 0006 — Use PostgreSQL for persistence
+
+Use PostgreSQL through Npgsql and EF Core in development and production. This allows the database, .NET API, and Playwright
+worker to run on an ARM64 Linux VM. The application schema starts with a PostgreSQL baseline migration. The former
+SQL Server migration remains available in Git history. Any transfer of existing ChannelPilot data requires a separate import.
